@@ -15,4 +15,5 @@ module.exports = {
   applications: require('./applications'),
   systemdesign: require('./systemdesign'),
   resumebuilder: require('./resumebuilder'),
+  english: require('./english'),
 };

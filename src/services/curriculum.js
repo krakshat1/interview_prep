@@ -51,6 +51,7 @@ const TOPICS = [
   { id: 'rag', label: 'RAG (chunking, retrieval, reranking, evaluation)', category: 'Generative AI / LLMs', tracks: ['ML Engineer', 'AI Engineer'], phase: 4 },
   { id: 'finetuning', label: 'Fine-tuning, LoRA & PEFT', category: 'Generative AI / LLMs', tracks: ['ML Engineer', 'AI Engineer'], phase: 4 },
   { id: 'agents', label: 'AI Agents & Tool Calling', category: 'Generative AI / LLMs', tracks: ['AI Engineer'], phase: 4 },
+  { id: 'google-new-skills', label: 'Google 2026: AI-Assisted Coding, Code Review & LLM Security', category: 'New Google Skills', tracks: ['AI Engineer'], phase: 4 },
 
   // MLOps / Engineering
   { id: 'mlops-serving', label: 'Model Serving & Deployment', category: 'MLOps', tracks: ['ML Engineer', 'AI Engineer'], phase: 4 },
@@ -74,8 +75,7 @@ const TOPICS = [
   { id: 'capstone', label: 'Capstone: Production-Style AI/ML System', category: 'Projects', tracks: ['Data Scientist', 'ML Engineer', 'AI Engineer'], phase: 5 },
 ];
 
-// Weekly day-role template (section 22). Sunday is always a mock interview +
-// weekly evaluation regardless of phase.
+// Generic week template for Data Scientist / ML Engineer tracks.
 const WEEK_TEMPLATE = [
   { dayOfWeek: 'Monday', role: 'Foundation + Coding', activityTypes: ['learn', 'code', 'submit', 'evaluate'] },
   { dayOfWeek: 'Tuesday', role: 'Statistics / Mathematics + Interview', activityTypes: ['learn', 'understand', 'interview', 'communicate'] },
@@ -84,6 +84,21 @@ const WEEK_TEMPLATE = [
   { dayOfWeek: 'Friday', role: 'ML Coding + Communication', activityTypes: ['code', 'communicate', 'submit'] },
   { dayOfWeek: 'Saturday', role: 'Project + System Design', activityTypes: ['solve', 'submit', 'evaluate'] },
   { dayOfWeek: 'Sunday', role: 'Full Mock Interview + Weekly Evaluation', activityTypes: ['mock', 'evaluate', 'revise'] },
+];
+
+// Google AI Engineer week template: mirrors the actual Google interview structure.
+// 2 hard DSA days (Google has 2 coding rounds), 1 ML Theory mock, 1 System Design,
+// 1 LLM/GenAI day, 1 GCN/New Skills day, Sunday = full simulation.
+// Every Tuesday/Thursday/Saturday includes an English communication drill —
+// the goal is to explain ML intuition clearly, not just get the right answer.
+const AI_ENGINEER_WEEK_TEMPLATE = [
+  { dayOfWeek: 'Monday',    role: '🔴 Google DSA Round 1 — Hard Problems',          activityTypes: ['code', 'submit', 'evaluate'] },
+  { dayOfWeek: 'Tuesday',   role: '🧠 ML Theory + Voice Mock + English Drill',       activityTypes: ['learn', 'interview', 'english_practice', 'evaluate'] },
+  { dayOfWeek: 'Wednesday', role: '🔴 Google DSA Round 2 — Hard Problems',          activityTypes: ['code', 'submit', 'evaluate'] },
+  { dayOfWeek: 'Thursday',  role: '🤖 LLM / GenAI Deep Dive + English Drill',       activityTypes: ['learn', 'understand', 'english_practice', 'evaluate'] },
+  { dayOfWeek: 'Friday',    role: '⚙️  ML System Design + Communication',            activityTypes: ['solve', 'communicate', 'submit', 'evaluate'] },
+  { dayOfWeek: 'Saturday',  role: '📐 GCN + New Google 2026 Skills + English Drill', activityTypes: ['learn', 'interview', 'english_practice', 'evaluate'] },
+  { dayOfWeek: 'Sunday',    role: '🎯 Full Google Mock Interview + Weekly Review',   activityTypes: ['mock', 'evaluate', 'revise'] },
 ];
 
 const ACTIVITY_TASK_BUILDERS = {
@@ -124,6 +139,20 @@ const ACTIVITY_TASK_BUILDERS = {
     topic: topic.label,
     category: topic.category,
     description: `Explain ${topic.label} out loud in under 90 seconds as if to an interviewer - definition, why it matters, one example.`,
+  }),
+  english_practice: (topic) => ({
+    type: 'english_practice',
+    topic: topic.label,
+    category: topic.category,
+    description: `English Communication Drill — ${topic.label}. Set a 90-second timer, speak out loud as if you are live at Google.\n\n` +
+      `Follow this exact structure every time:\n` +
+      `1. INTUITION (15 sec): "The core idea is…" — no jargon, one sentence.\n` +
+      `2. ANALOGY (20 sec): "Think of it like…" — relate it to something familiar.\n` +
+      `3. TECHNICAL (30 sec): The key formula, algorithm, or mechanism in plain English.\n` +
+      `4. TRADE-OFF (15 sec): "The limitation is…" or "You would choose this when…"\n` +
+      `5. SELF-SCORE (10 sec): Rate your clarity 1–10. If below 7, repeat once.\n\n` +
+      `Common mistakes to avoid: starting with a formula before the intuition, saying "basically" or "like" too often, speaking too fast, using passive voice.`,
+    link: `index.html?category=${encodeURIComponent(topic.category)}`,
   }),
   submit: (topic) => ({
     type: 'submit',
@@ -199,6 +228,9 @@ function generateRoadmap(profile) {
   let cursor = new Date(startDate);
   let topicPointer = 0;
 
+  // Pick the week template based on track
+  const activeWeekTemplate = track === 'AI Engineer' ? AI_ENGINEER_WEEK_TEMPLATE : WEEK_TEMPLATE;
+
   const phaseForWeek = (weekNum) => phases.find((p) => weekNum >= p.startWeek && weekNum <= p.endWeek) || phases[phases.length - 1];
   const topicsInPhase = (phaseNumber) => weightedTopics.filter((t) => t.phase === Math.min(phaseNumber, maxTopicPhase));
 
@@ -208,7 +240,7 @@ function generateRoadmap(profile) {
     if (phaseTopics.length === 0) phaseTopics = weightedTopics; // fallback so we never run dry
 
     const days = [];
-    for (const dayTemplate of WEEK_TEMPLATE) {
+    for (const dayTemplate of activeWeekTemplate) {
       const dateStr = cursor.toISOString().slice(0, 10);
       const dayTasks = [];
       for (const activity of dayTemplate.activityTypes) {
@@ -218,7 +250,7 @@ function generateRoadmap(profile) {
         // Advance the topic pointer roughly once per day (not per task) so
         // a whole day stays thematically coherent - only bump after the
         // "learn"/"code"/"interview"/"mock" tasks that anchor the topic.
-        if (['learn', 'code', 'interview', 'mock'].includes(activity)) topicPointer++;
+        if (['learn', 'code', 'interview', 'mock', 'english_practice'].includes(activity)) topicPointer++;
       }
       days.push({
         date: dateStr,
@@ -249,6 +281,24 @@ function generateRoadmap(profile) {
 }
 
 function phaseThemeLabel(track, planLength, phaseNumber) {
+  // Google AI Engineer — strict 3-month plan mirroring the 5 interview rounds
+  const labels3AI = {
+    1: 'Month 1 — Google DSA Foundations: Arrays, HashMaps, Trees, Graphs, Sliding Window + ML Core',
+    2: 'Month 2 — Advanced DSA (DP, Union-Find, Segment Tree) + LLM Systems + ML System Design',
+    3: 'Month 3 — Google Interview Simulation: Daily Mocks + GCN Research Defence + New 2026 AI Skills',
+  };
+  const labels3AI6 = {
+    1: 'Month 1 - Google DSA Foundations + ML Theory',
+    2: 'Month 2 - Deep Learning + Transformers + LLMs',
+    3: 'Month 3 - RAG + Fine-tuning + AI Agents',
+    4: 'Month 4 - ML System Design + MLOps',
+    5: 'Month 5 - GCN Research + New Google 2026 Skills',
+    6: 'Month 6 - Full Google Interview Simulation + Job Applications',
+  };
+  if (track === 'AI Engineer') {
+    const label = planLength === '6-month' ? labels3AI6[phaseNumber] : labels3AI[phaseNumber];
+    return label || `Phase ${phaseNumber}`;
+  }
   const labels3 = {
     1: 'Month 1 - Foundations (Python, SQL, Stats, EDA, Basic ML)',
     2: 'Month 2 - Machine Learning & Deep Learning Fundamentals',

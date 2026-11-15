@@ -60,6 +60,7 @@ app.use('/api/jobmatch', routes.jobmatch);
 app.use('/api/applications', routes.applications);
 app.use('/api/systemdesign', routes.systemdesign);
 app.use('/api/resumebuilder', routes.resumebuilder);
+app.use('/api/english', routes.english);
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 

@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css" />
 <script src="theme.js"></script>
 <style>
+  /* ── Week accordion ─────────────────────────────────── */
   details.week { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; background: var(--bg-elev); }
   details.week[open] { border-color: var(--accent-dim); }
   details.week summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; }
@@ -17,15 +18,62 @@
   .day-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .task-row { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; padding: 3px 0; }
   .task-type { flex: 0 0 90px; text-transform: uppercase; font-size: 10.5px; letter-spacing: .04em; color: var(--text-dim); padding-top: 2px; }
-  .today-card { border: 1px solid var(--accent); }
+  .today-card { border: 2px solid var(--accent); }
   .day-complete { opacity: .55; }
+
+  /* ── Today's Session ─────────────────────────────────── */
+  .session-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .session-progress { font-size: 13px; color: var(--text-dim); }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .4s; }
+
+  .task-step { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; transition: border-color .2s; }
+  .task-step.done { opacity: .6; }
+  .task-step.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+
+  .task-step-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--border); color: var(--text-dim); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .task-step.done .step-num { background: var(--accent); color: #fff; }
+  .task-step.active .step-num { background: var(--accent); color: #fff; }
+  .step-label { flex: 1; }
+  .step-label strong { display: block; font-size: 14px; }
+  .step-label span { font-size: 12px; color: var(--text-dim); }
+  .step-check { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+
+  .task-step-body { display: none; padding: 0 16px 16px 56px; }
+  .task-step.active .task-step-body,
+  .task-step-body.open { display: block; }
+
+  .step-desc { font-size: 13.5px; color: var(--text); line-height: 1.6; white-space: pre-line; margin-bottom: 14px; background: var(--bg); border-radius: 6px; padding: 10px 12px; border: 1px solid var(--border); }
+
+  .step-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .step-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 7px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: opacity .15s; }
+  .step-btn:hover { opacity: .85; }
+  .step-btn.primary-btn { background: var(--accent); color: #fff; }
+  .step-btn.secondary-btn { background: var(--bg-elev); color: var(--text); border: 1px solid var(--border); }
+  .step-btn.done-btn { background: #22c55e; color: #fff; }
+
+  /* ── Inline English Drill ─────────────────────────────── */
+  .drill-panel { background: var(--bg); border: 1px solid var(--accent-dim); border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+  .drill-panel h4 { margin: 0 0 10px; font-size: 14px; color: var(--accent); }
+  .drill-steps { counter-reset: drill; list-style: none; padding: 0; margin: 0 0 12px; }
+  .drill-steps li { counter-increment: drill; display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .drill-steps li:last-child { border-bottom: none; }
+  .drill-steps li::before { content: counter(drill); width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .drill-time { font-size: 11px; color: var(--text-dim); margin-left: auto; white-space: nowrap; }
+  .timer-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .timer-display { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); min-width: 60px; }
+  #timerBtn { padding: 7px 16px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; background: var(--accent); color: #fff; }
+  .score-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .score-row label { font-size: 13px; }
+  .score-select { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 13px; }
 </style>
 </head>
 <body>
 <div class="app-shell">
   <nav class="topnav" id="topnav"></nav>
 
-  <div class="row" style="align-items:center;">
+  <div class="row" style="align-items:center; margin-bottom:16px;">
     <div>
       <h1 style="margin-bottom:2px;">Your Roadmap</h1>
       <p class="subtitle" style="margin-bottom:0;" id="subtitle">Loading...</p>
@@ -39,15 +87,244 @@
   <div id="todaySection"></div>
   <div id="weeksSection"></div>
 </div>
+
+<!-- Inline English Drill Modal -->
+<div id="drillModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1000; overflow-y:auto; padding:20px;">
+  <div style="max-width:600px; margin:40px auto; background:var(--bg-elev); border-radius:12px; padding:24px; position:relative;">
+    <button onclick="closeDrill()" style="position:absolute; top:12px; right:14px; background:none; border:none; font-size:20px; cursor:pointer; color:var(--text-dim);">✕</button>
+    <div id="drillContent"></div>
+  </div>
+</div>
+
 <script src="shared.js"></script>
 <script>
 renderNav('roadmap.html');
 
+/* ── Task config: emoji, label, button text, action ──────── */
+const TASK_CONFIG = {
+  code:             { emoji: '💻', label: 'Coding Practice',      btn: 'Open Code Practice',    btnClass: 'primary-btn',   action: 'link' },
+  interview:        { emoji: '🎙️', label: 'Voice Mock Interview',  btn: 'Start Voice Mock',      btnClass: 'primary-btn',   action: 'link' },
+  english_practice: { emoji: '🗣️', label: 'English Drill',         btn: 'Open Drill',            btnClass: 'primary-btn',   action: 'drill' },
+  solve:            { emoji: '⚙️', label: 'System Design',         btn: 'Open System Design',    btnClass: 'primary-btn',   action: 'link' },
+  mock:             { emoji: '🎯', label: 'Full Mock Interview',   btn: 'Start Full Mock',       btnClass: 'primary-btn',   action: 'link' },
+  learn:            { emoji: '📖', label: 'Study Session',         btn: 'Mark Done When Ready',  btnClass: 'done-btn',      action: 'done' },
+  understand:       { emoji: '✍️', label: 'Deep Understanding',    btn: 'Mark Done When Ready',  btnClass: 'done-btn',      action: 'done' },
+  communicate:      { emoji: '🗣️', label: 'Communication Practice',btn: 'Mark Done When Ready',  btnClass: 'done-btn',      action: 'done' },
+  submit:           { emoji: '📤', label: 'Submit Your Solution',  btn: 'Open Practice & Submit',btnClass: 'primary-btn',   action: 'link' },
+  evaluate:         { emoji: '📊', label: 'Review Feedback',       btn: 'Go to Dashboard',       btnClass: 'secondary-btn', action: 'link' },
+  revise:           { emoji: '🔄', label: 'Revision',              btn: 'Go to Dashboard',       btnClass: 'secondary-btn', action: 'link' },
+};
+
+function getConfig(type) {
+  return TASK_CONFIG[type] || { emoji: '📌', label: type, btn: 'Mark Done', btnClass: 'done-btn', action: 'done' };
+}
+
+/* ── Drill panel (inline, no navigation) ───────────────── */
+let drillTimerInterval = null;
+let drillSeconds = 90;
+
+function openDrill(task) {
+  clearInterval(drillTimerInterval);
+  drillSeconds = 90;
+  const topic = task.topic || 'this topic';
+  document.getElementById('drillContent').innerHTML = `
+    <h3 style="margin:0 0 4px;">🗣️ English Communication Drill</h3>
+    <p style="margin:0 0 14px; font-size:13px; color:var(--text-dim);">Topic: <strong>${escapeHtml(topic)}</strong></p>
+    <div class="drill-panel">
+      <h4>Structure — follow this every time</h4>
+      <ul class="drill-steps">
+        <li><div><strong>Intuition</strong> — "The core idea is…" No jargon. One sentence.</div><span class="drill-time">15 sec</span></li>
+        <li><div><strong>Analogy</strong> — "Think of it like…" Relate to something familiar.</div><span class="drill-time">20 sec</span></li>
+        <li><div><strong>Technical</strong> — Key formula or mechanism in plain English.</div><span class="drill-time">30 sec</span></li>
+        <li><div><strong>Trade-off</strong> — "The limitation is…" or "Use this when…"</div><span class="drill-time">15 sec</span></li>
+        <li><div><strong>Self-score</strong> — Rate clarity 1–10. Repeat if below 7.</div><span class="drill-time">10 sec</span></li>
+      </ul>
+      <div class="timer-row">
+        <div class="timer-display" id="timerDisplay">1:30</div>
+        <button id="timerBtn" onclick="toggleTimer()">▶ Start Timer</button>
+        <span style="font-size:12px; color:var(--text-dim);">Speak out loud — record yourself if possible</span>
+      </div>
+      <div class="score-row">
+        <label>My clarity score:</label>
+        <select class="score-select" id="drillScore">
+          <option value="">— rate after drill —</option>
+          ${[10,9,8,7,6,5,4,3,2,1].map(n=>`<option value="${n}">${n} / 10${n>=7?' ✓':' — repeat'}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <p style="font-size:13px; color:var(--text-dim); margin:0 0 14px;">Also practice this in Mock Interview → category <strong>"ML Communication"</strong> for graded feedback.</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="interview.html?category=ML%20Communication" class="step-btn primary-btn">🎙️ Practice in Mock Interview</a>
+      <button onclick="closeDrill()" class="step-btn secondary-btn">✓ Done — close</button>
+    </div>
+  `;
+  document.getElementById('drillModal').style.display = 'block';
+}
+
+function toggleTimer() {
+  const btn = document.getElementById('timerBtn');
+  if (drillTimerInterval) {
+    clearInterval(drillTimerInterval);
+    drillTimerInterval = null;
+    btn.textContent = '▶ Resume';
+  } else {
+    if (drillSeconds <= 0) drillSeconds = 90;
+    drillTimerInterval = setInterval(() => {
+      drillSeconds--;
+      const m = Math.floor(drillSeconds / 60);
+      const s = drillSeconds % 60;
+      const el = document.getElementById('timerDisplay');
+      if (el) el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+      if (drillSeconds <= 0) {
+        clearInterval(drillTimerInterval);
+        drillTimerInterval = null;
+        if (el) el.textContent = '⏱ Done!';
+        const b = document.getElementById('timerBtn');
+        if (b) b.textContent = '↺ Restart';
+        drillSeconds = 90;
+      }
+    }, 1000);
+    btn.textContent = '⏸ Pause';
+  }
+}
+
+function closeDrill() {
+  clearInterval(drillTimerInterval);
+  drillTimerInterval = null;
+  document.getElementById('drillModal').style.display = 'none';
+}
+
+/* ── Build action button for each task ─────────────────── */
+function taskActionBtn(t, stepIdx) {
+  const cfg = getConfig(t.type);
+  if (cfg.action === 'drill') {
+    return `<button class="step-btn ${cfg.btnClass}" onclick="openDrill(steps[${stepIdx}])">${cfg.btn}</button>`;
+  }
+  const url = resolveTaskUrl(t);
+  if (url) {
+    return `<a href="${url}" class="step-btn ${cfg.btnClass}">${cfg.btn}</a>`;
+  }
+  return `<button class="step-btn ${cfg.btnClass}" onclick="markStepDone(${stepIdx}, this)">${cfg.btn}</button>`;
+}
+
+function resolveTaskUrl(t) {
+  if (t.link) return t.link;
+  const cat = encodeURIComponent(t.category || '');
+  switch (t.type) {
+    case 'code':       return `practice.html${cat ? '?category=' + cat : ''}`;
+    case 'submit':     return `practice.html${cat ? '?category=' + cat : ''}`;
+    case 'interview':  return `interview.html${cat ? '?category=' + cat : ''}`;
+    case 'mock':       return 'interview.html';
+    case 'solve':      return 'systemdesign.html';
+    case 'communicate':return 'systemdesign.html';
+    case 'learn':      return `study.html${cat ? '?category=' + cat : ''}`;
+    case 'understand': return `study.html${cat ? '?category=' + cat : ''}`;
+    case 'evaluate':   return 'dashboard.html';
+    case 'revise':     return 'dashboard.html';
+    default: return null;
+  }
+}
+
+/* ── Today's session ────────────────────────────────────── */
+let steps = [];
+let todayDate = '';
+
+function buildSession(day) {
+  todayDate = day.date;
+  steps = day.tasks;
+  const done = steps.filter((_,i) => isStepDone(i)).length;
+  const pct = steps.length ? Math.round(done / steps.length * 100) : 0;
+
+  return `
+    <div class="card today-card" style="margin-bottom:20px;">
+      <div class="session-header">
+        <div>
+          <h3 style="margin:0 0 2px;">🎯 Today's Session</h3>
+          <div class="muted small">${day.dayOfWeek} ${day.date} — ${escapeHtml(day.role)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="session-progress">${done} / ${steps.length} tasks done</div>
+          <div class="progress-bar" style="width:140px;"><div class="progress-fill" id="progressFill" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+      <div id="sessionSteps">
+        ${steps.map((t, i) => buildStepCard(t, i)).join('')}
+      </div>
+      <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" class="dayCompleteBox" data-date="${day.date}" ${day.completed ? 'checked' : ''} />
+          Mark whole day as done
+        </label>
+      </div>
+    </div>
+  `;
+}
+
+const stepDoneState = {};
+function isStepDone(i) { return !!stepDoneState[i]; }
+
+function markStepDone(i, btn) {
+  stepDoneState[i] = true;
+  const card = document.querySelector(`.task-step[data-step="${i}"]`);
+  if (card) { card.classList.add('done'); card.classList.remove('active'); }
+  if (btn) btn.textContent = '✓ Done';
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = steps.filter((_,i) => isStepDone(i)).length;
+  const pct = steps.length ? Math.round(done / steps.length * 100) : 0;
+  const fill = document.getElementById('progressFill');
+  if (fill) fill.style.width = pct + '%';
+  document.querySelectorAll('.session-progress').forEach(el => {
+    el.textContent = `${done} / ${steps.length} tasks done`;
+  });
+}
+
+function buildStepCard(t, i) {
+  const cfg = getConfig(t.type);
+  const isDone = isStepDone(i);
+  const isFirst = i === 0;
+  return `
+    <div class="task-step ${isDone ? 'done' : (isFirst ? 'active' : '')}" data-step="${i}">
+      <div class="task-step-head" onclick="toggleStep(${i})">
+        <div class="step-num">${isDone ? '✓' : (i + 1)}</div>
+        <div class="step-label">
+          <strong>${cfg.emoji} ${cfg.label}${t.topic ? ': ' + escapeHtml(t.topic) : ''}</strong>
+          <span>${t.type.toUpperCase()} · click to ${isDone ? 'review' : 'expand'}</span>
+        </div>
+      </div>
+      <div class="task-step-body ${isFirst ? 'open' : ''}">
+        <div class="step-desc">${escapeHtml(t.description)}</div>
+        <div class="step-actions">
+          ${taskActionBtn(t, i)}
+          ${!isDone && cfg.action !== 'done' ? `<button class="step-btn secondary-btn" onclick="markStepDone(${i}, this)">✓ Mark Done</button>` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleStep(i) {
+  const card = document.querySelector(`.task-step[data-step="${i}"]`);
+  const body = card.querySelector('.task-step-body');
+  const isOpen = body.classList.contains('open');
+  // close all
+  document.querySelectorAll('.task-step-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.task-step').forEach(c => c.classList.remove('active'));
+  if (!isOpen) {
+    body.classList.add('open');
+    card.classList.add('active');
+  }
+}
+
+/* ── Week accordion (compact, unchanged behaviour) ──────── */
 function taskRow(t) {
+  const cfg = getConfig(t.type);
   const link = t.link ? `<a href="${t.link}" class="small">Go &rarr;</a>` : '';
   return `<div class="task-row">
-    <span class="task-type">${t.type}</span>
-    <span>${t.topic ? `<strong>${escapeHtml(t.topic)}</strong> - ` : ''}${escapeHtml(t.description)} ${link}</span>
+    <span class="task-type">${cfg.emoji} ${t.type}</span>
+    <span>${t.topic ? `<strong>${escapeHtml(t.topic)}</strong> — ` : ''}${escapeHtml(t.description).substring(0,120)}${t.description.length>120?'…':''} ${link}</span>
   </div>`;
 }
 
@@ -55,7 +332,7 @@ function dayCard(day, isToday) {
   return `
     <div class="day-card ${day.completed ? 'day-complete' : ''}">
       <div class="day-head">
-        <div><strong>${day.dayOfWeek}</strong> <span class="muted small">${day.date}${isToday ? ' (today)' : ''} - ${escapeHtml(day.role)}</span></div>
+        <div><strong>${day.dayOfWeek}</strong> <span class="muted small">${day.date}${isToday ? ' (today)' : ''} — ${escapeHtml(day.role)}</span></div>
         <label class="small" style="display:flex; align-items:center; gap:6px; cursor:pointer;">
           <input type="checkbox" data-date="${day.date}" class="dayCompleteBox" ${day.completed ? 'checked' : ''} /> done
         </label>
@@ -63,6 +340,18 @@ function dayCard(day, isToday) {
       ${day.tasks.map(taskRow).join('')}
     </div>
   `;
+}
+
+function wireCheckboxes(root) {
+  root.querySelectorAll('.dayCompleteBox').forEach((box) => {
+    box.addEventListener('change', async () => {
+      await api(`/roadmap/day/${box.dataset.date}/complete`, {
+        method: 'POST',
+        body: JSON.stringify({ completed: box.checked }),
+      });
+      box.closest('.day-card, .card')?.classList.toggle('day-complete', box.checked);
+    });
+  });
 }
 
 async function loadToday() {
@@ -73,26 +362,9 @@ async function loadToday() {
       section.innerHTML = `<div class="card muted">${escapeHtml(today.note || 'No plan data for today.')}</div>`;
       return;
     }
-    section.innerHTML = `
-      <div class="card today-card">
-        <h3>Today</h3>
-        ${dayCard(today.day, true)}
-      </div>
-    `;
+    section.innerHTML = buildSession(today.day);
     wireCheckboxes(section);
-  } catch (e) {}
-}
-
-function wireCheckboxes(root) {
-  root.querySelectorAll('.dayCompleteBox').forEach((box) => {
-    box.addEventListener('change', async () => {
-      await api(`/roadmap/day/${box.dataset.date}/complete`, {
-        method: 'POST',
-        body: JSON.stringify({ completed: box.checked }),
-      });
-      box.closest('.day-card').classList.toggle('day-complete', box.checked);
-    });
-  });
+  } catch (e) { console.error(e); }
 }
 
 async function loadWeeks() {
@@ -100,7 +372,7 @@ async function loadWeeks() {
   try {
     const roadmap = await api('/roadmap');
     document.getElementById('subtitle').textContent =
-      `${roadmap.track} - ${roadmap.planLength} plan - started ${roadmap.startDate} - ${roadmap.hoursPerDay}h/day`;
+      `${roadmap.track} · ${roadmap.planLength} plan · started ${roadmap.startDate} · ${roadmap.hoursPerDay}h/day`;
 
     const todayStr = new Date().toISOString().slice(0, 10);
     const currentWeekNum = roadmap.weeks.find((w) => w.days.some((d) => d.date === todayStr))?.weekNumber;
@@ -108,7 +380,7 @@ async function loadWeeks() {
     section.innerHTML = roadmap.weeks.map((week) => `
       <details class="week" ${week.weekNumber === currentWeekNum ? 'open' : ''}>
         <summary>
-          <span>Week ${week.weekNumber} - ${escapeHtml(week.theme)}</span>
+          <span>Week ${week.weekNumber} — ${escapeHtml(week.theme)}</span>
           <span class="badge small">${week.days.filter(d => d.completed).length}/7 done</span>
         </summary>
         <div class="week-body">
@@ -129,17 +401,13 @@ async function loadWeeks() {
 
 document.getElementById('regenBtn').addEventListener('click', async () => {
   const btn = document.getElementById('regenBtn');
-  btn.disabled = true;
-  btn.textContent = 'Regenerating...';
+  btn.disabled = true; btn.textContent = 'Regenerating...';
   try {
     await api('/roadmap/regenerate', { method: 'POST' });
     await loadWeeks();
     await loadToday();
-  } catch (e) {
-    alert('Could not regenerate: ' + e.message);
-  }
-  btn.disabled = false;
-  btn.textContent = 'Regenerate';
+  } catch (e) { alert('Could not regenerate: ' + e.message); }
+  btn.disabled = false; btn.textContent = 'Regenerate';
 });
 
 loadToday();

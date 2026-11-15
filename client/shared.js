@@ -52,6 +52,7 @@ function renderNav(active) {
         { href: 'index.html', label: 'Mock Interview', icon: 'interview' },
         { href: 'practice.html', label: 'Code & SQL', icon: 'code' },
         { href: 'systemdesign.html', label: 'System Design', icon: 'design' },
+        { href: 'english.html', label: 'English Practice', icon: 'english' },
       ] },
       { title: 'Progress', items: [
         { href: 'dashboard.html', label: 'Dashboard', icon: 'dashboard' },

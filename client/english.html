@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>English Practice</title>
+<link rel="stylesheet" href="style.css" />
+<script src="theme.js"></script>
+<style>
+  /* ── Layout ─────────────────────────────── */
+  .ep-grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 700px) { .ep-grid { grid-template-columns: 1fr; } }
+
+  /* ── Topic list ─────────────────────────── */
+  .topic-search { width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; margin-bottom: 10px; box-sizing: border-box; }
+  .topic-group { margin-bottom: 14px; }
+  .topic-group-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); margin-bottom: 5px; }
+  .topic-btn { display: block; width: 100%; text-align: left; padding: 7px 10px; border-radius: 6px; border: none; background: none; color: var(--text); font-size: 13px; cursor: pointer; transition: background .15s; }
+  .topic-btn:hover { background: var(--bg-elev); }
+  .topic-btn.active { background: var(--accent); color: #fff; }
+
+  /* ── Practice panel ─────────────────────── */
+  .drill-guide { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; }
+  .drill-guide h4 { margin: 0 0 8px; font-size: 13px; color: var(--accent); }
+  .drill-steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  .drill-steps li { counter-increment: s; display: flex; gap: 10px; padding: 5px 0; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .drill-steps li:last-child { border-bottom: none; }
+  .drill-steps li::before { content: counter(s); width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .drill-time { font-size: 11px; color: var(--text-dim); margin-left: auto; white-space: nowrap; }
+
+  .timer-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .timer-display { font-size: 26px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; min-width: 64px; }
+  .timer-display.urgent { color: #ef4444; }
+  .timer-btn { padding: 7px 16px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; background: var(--accent); color: #fff; }
+
+  textarea.ep-input { width: 100%; min-height: 140px; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; resize: vertical; box-sizing: border-box; font-family: inherit; }
+  textarea.ep-input:focus { border-color: var(--accent); outline: none; }
+
+  .ep-actions { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+
+  /* ── Feedback card ──────────────────────── */
+  .feedback-card { margin-top: 20px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .feedback-header { display: flex; align-items: center; gap: 14px; padding: 16px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+  .score-ring { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; flex-shrink: 0; }
+  .score-ring.high { background: #22c55e22; color: #22c55e; border: 2px solid #22c55e; }
+  .score-ring.mid  { background: #f59e0b22; color: #d97706; border: 2px solid #f59e0b; }
+  .score-ring.low  { background: #ef444422; color: #ef4444; border: 2px solid #ef4444; }
+  .readiness-badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .readiness-badge.ready      { background: #22c55e22; color: #22c55e; }
+  .readiness-badge.almost     { background: #f59e0b22; color: #d97706; }
+  .readiness-badge.not_ready  { background: #ef444422; color: #ef4444; }
+
+  .feedback-body { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .feedback-body { grid-template-columns: 1fr; } }
+
+  .fb-section { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .fb-section h5 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-dim); }
+  .fb-section ul { margin: 0; padding: 0 0 0 16px; font-size: 13px; line-height: 1.6; }
+  .fb-section ul li { margin-bottom: 3px; }
+
+  .structure-checks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .struct-pill { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .struct-pill.ok { background: #22c55e22; color: #22c55e; }
+  .struct-pill.miss { background: #ef444422; color: #ef4444; }
+
+  .rewrite-box { grid-column: 1 / -1; background: var(--bg); border: 1px solid var(--accent-dim); border-radius: 8px; padding: 12px; white-space: pre-line; font-size: 13.5px; line-height: 1.7; color: var(--text); }
+
+  .score-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 12px; }
+  .score-bar { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .score-bar-fill { height: 100%; border-radius: 3px; }
+
+  .ep-empty { text-align: center; padding: 40px 20px; color: var(--text-dim); }
+  .ep-loading { text-align: center; padding: 30px; }
+  .spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes micPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,.5); } 50% { box-shadow: 0 0 0 14px rgba(239,68,68,0); } }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <nav class="topnav" id="topnav"></nav>
+
+  <div class="row" style="align-items:center; margin-bottom:20px;">
+    <div>
+      <h1 style="margin-bottom:2px;">English Practice</h1>
+      <p class="subtitle" style="margin-bottom:0;">Explain ML/AI concepts clearly. AI grades your structure, clarity and jargon.</p>
+    </div>
+  </div>
+
+  <div class="ep-grid">
+    <!-- Left: topic list -->
+    <div class="card" style="padding:14px;">
+      <input type="text" class="topic-search" id="topicSearch" placeholder="Search topics…" oninput="filterTopics(this.value)" />
+      <div id="topicList"></div>
+    </div>
+
+    <!-- Right: practice panel -->
+    <div>
+      <div id="practicePanel">
+        <div class="ep-empty">
+          <div style="font-size:36px; margin-bottom:10px;">🗣️</div>
+          <strong>Pick a topic on the left to start</strong>
+          <p style="font-size:13px; margin-top:6px;">Type your explanation, get instant AI feedback on structure, clarity and jargon.</p>
+        </div>
+      </div>
+      <div id="feedbackPanel"></div>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+renderNav('english.html');
+
+/* ── Topics ─────────────────────────────────────────────── */
+const TOPICS = [
+  { group: 'ML Fundamentals', items: [
+    'Gradient Descent', 'Backpropagation', 'Overfitting vs Underfitting',
+    'Bias-Variance Tradeoff', 'Regularisation (L1 vs L2)', 'Cross-validation',
+    'Feature Engineering', 'Normalisation vs Standardisation',
+  ]},
+  { group: 'Deep Learning', items: [
+    'Attention Mechanism', 'Transformer Architecture', 'Batch Normalisation',
+    'Dropout', 'Vanishing Gradient Problem', 'CNNs vs RNNs',
+    'Transfer Learning', 'Fine-tuning vs Full Training',
+  ]},
+  { group: 'LLMs & GenAI', items: [
+    'Self-attention in Transformers', 'RLHF (Reinforcement Learning from Human Feedback)',
+    'Prompt Engineering', 'RAG (Retrieval-Augmented Generation)',
+    'Hallucination in LLMs', 'Token Embeddings', 'LoRA Fine-tuning',
+    'KV Cache', 'Beam Search vs Greedy Decoding',
+  ]},
+  { group: 'ML System Design', items: [
+    'Model Serving at Scale', 'Feature Stores', 'Data Pipeline Design',
+    'A/B Testing for ML Models', 'Model Monitoring & Drift Detection',
+    'Recommendation Systems', 'Two-Tower Model Architecture',
+  ]},
+  { group: 'Google-Specific AI', items: [
+    'Graph Neural Networks (GCN)', 'Mixture of Experts (MoE)',
+    'Federated Learning', 'TPU vs GPU Trade-offs',
+    'Neural Architecture Search', 'Gemini Multimodal Architecture',
+  ]},
+  { group: 'Algorithms (for AI context)', items: [
+    'Dynamic Programming intuition', 'BFS vs DFS', 'Hash Maps for caching',
+    'Sliding Window Technique', 'Binary Search applications',
+  ]},
+];
+
+let selectedTopic = null;
+let timerInterval = null;
+let timerSecs = 90;
+
+function renderTopics(filter) {
+  const list = document.getElementById('topicList');
+  const f = (filter || '').toLowerCase();
+  list.innerHTML = TOPICS.map(group => {
+    const items = group.items.filter(t => !f || t.toLowerCase().includes(f));
+    if (!items.length) return '';
+    return `<div class="topic-group">
+      <div class="topic-group-label">${group.group}</div>
+      ${items.map(t => `<button class="topic-btn ${t === selectedTopic ? 'active' : ''}" data-topic="${escapeAttr(t)}">${escapeHtml(t)}</button>`).join('')}
+    </div>`;
+  }).join('');
+
+  // attach click handlers after rendering
+  document.getElementById('topicList').querySelectorAll('.topic-btn').forEach(btn => {
+    btn.addEventListener('click', () => selectTopic(btn.dataset.topic));
+  });
+}
+
+function escapeAttr(s) { return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;'); }
+
+function filterTopics(val) { renderTopics(val); }
+
+function selectTopic(topic) {
+  selectedTopic = topic;
+  stopMic();
+  renderTopics(document.getElementById('topicSearch').value);
+  renderPracticePanel(topic);
+  document.getElementById('feedbackPanel').innerHTML = '';
+}
+
+/* ── Practice panel ─────────────────────────────────────── */
+function renderPracticePanel(topic) {
+  timerSecs = 90;
+  document.getElementById('practicePanel').innerHTML = `
+    <div class="card" style="margin-bottom:0;">
+      <h3 style="margin:0 0 4px;">🗣️ ${escapeHtml(topic)}</h3>
+      <p class="muted small" style="margin:0 0 14px;">Follow the 4-part structure. Speak — your words are transcribed live.</p>
+
+      <div class="drill-guide">
+        <h4>What to say — in this order</h4>
+        <ul class="drill-steps">
+          <li><div><strong>Intuition</strong> — "The core idea is…" One plain sentence.</div><span class="drill-time">15 sec</span></li>
+          <li><div><strong>Analogy</strong> — "Think of it like…" A real-world comparison.</div><span class="drill-time">20 sec</span></li>
+          <li><div><strong>Technical</strong> — The key mechanism in plain English.</div><span class="drill-time">30 sec</span></li>
+          <li><div><strong>Trade-off</strong> — "Use this when…" or "The limitation is…"</div><span class="drill-time">15 sec</span></li>
+        </ul>
+      </div>
+
+      <!-- Mic button -->
+      <div id="micArea" style="text-align:center; padding:20px 0 10px;">
+        <button id="micBtn" onclick="toggleMic()" style="
+          width:72px; height:72px; border-radius:50%; border:none; cursor:pointer;
+          background:var(--accent); color:#fff; font-size:28px;
+          box-shadow: 0 0 0 0 rgba(99,102,241,.4);
+          transition: transform .15s;">🎙️</button>
+        <div id="micStatus" style="margin-top:10px; font-size:13px; color:var(--text-dim);">Click the mic and start speaking</div>
+        <div id="micTimer" style="font-size:22px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; margin-top:4px; min-height:30px;"></div>
+      </div>
+
+      <!-- Live transcript -->
+      <div style="position:relative; margin-bottom:10px;">
+        <label style="display:block; font-size:13px; margin-bottom:6px; font-weight:600;">
+          Transcript <span class="muted" style="font-weight:400;">(editable — fix any mis-heard words)</span>
+        </label>
+        <textarea class="ep-input" id="explanationInput" placeholder="Your speech appears here as you talk. You can also type directly if you prefer." style="min-height:120px;"></textarea>
+        <span id="liveIndicator" style="display:none; position:absolute; top:30px; right:10px; font-size:11px; color:#22c55e; font-weight:700; animation: pulse 1s infinite;">● LIVE</span>
+      </div>
+
+      <div class="ep-actions">
+        <button class="primary" id="submitBtn" onclick="submitForFeedback()">Get AI Feedback →</button>
+        <button class="ghost" onclick="clearExplanation()">🗑 Clear</button>
+      </div>
+    </div>
+  `;
+  attachMicButton();
+}
+
+function clearExplanation() {
+  stopMic();
+  const el = document.getElementById('explanationInput');
+  if (el) el.value = '';
+  document.getElementById('feedbackPanel').innerHTML = '';
+}
+
+/* ── Speech recognition ──────────────────────────────────── */
+let recognition = null;
+let micActive = false;
+let micTimerInterval = null;
+let micSecs = 0;
+let finalTranscript = '';
+
+function attachMicButton() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    const area = document.getElementById('micArea');
+    if (area) area.innerHTML = `<div class="muted small" style="padding:10px 0;">
+      Speech recognition is not supported in this browser. Use Chrome or Edge, or type your answer below.
+    </div>`;
+    return;
+  }
+  recognition = new SpeechRecognition();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+
+  recognition.onresult = (event) => {
+    let interim = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const t = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalTranscript += t + ' ';
+      } else {
+        interim = t;
+      }
+    }
+    const ta = document.getElementById('explanationInput');
+    if (ta) ta.value = finalTranscript + interim;
+  };
+
+  recognition.onerror = (e) => {
+    setMicStatus('Mic error: ' + e.error + '. Check browser mic permission.', '#ef4444');
+    stopMic();
+  };
+
+  recognition.onend = () => {
+    if (micActive) {
+      // auto-restart to avoid 60s Chrome timeout
+      try { recognition.start(); } catch (_) {}
+    }
+  };
+}
+
+function toggleMic() {
+  if (micActive) {
+    stopMic();
+  } else {
+    startMic();
+  }
+}
+
+function startMic() {
+  if (!recognition) return;
+  finalTranscript = document.getElementById('explanationInput')?.value.trimEnd() || '';
+  if (finalTranscript && !finalTranscript.endsWith(' ')) finalTranscript += ' ';
+  micActive = true;
+  micSecs = 0;
+  try { recognition.start(); } catch (_) {}
+
+  // pulse animation on button
+  const btn = document.getElementById('micBtn');
+  if (btn) { btn.textContent = '⏹'; btn.style.background = '#ef4444'; btn.style.animation = 'micPulse 1s ease infinite'; }
+
+  const live = document.getElementById('liveIndicator');
+  if (live) live.style.display = 'inline';
+
+  setMicStatus('Listening… speak clearly', '#22c55e');
+
+  micTimerInterval = setInterval(() => {
+    micSecs++;
+    const el = document.getElementById('micTimer');
+    if (el) {
+      const m = Math.floor(micSecs / 60);
+      const s = micSecs % 60;
+      el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+    }
+  }, 1000);
+}
+
+function stopMic() {
+  micActive = false;
+  clearInterval(micTimerInterval);
+  if (recognition) { try { recognition.stop(); } catch (_) {} }
+
+  const btn = document.getElementById('micBtn');
+  if (btn) { btn.textContent = '🎙️'; btn.style.background = 'var(--accent)'; btn.style.animation = ''; }
+
+  const live = document.getElementById('liveIndicator');
+  if (live) live.style.display = 'none';
+
+  const ta = document.getElementById('explanationInput');
+  const hasText = ta && ta.value.trim().length > 0;
+  setMicStatus(hasText ? '✓ Done — review your transcript above, then click Get AI Feedback' : 'Click the mic and start speaking', '');
+}
+
+function setMicStatus(msg, color) {
+  const el = document.getElementById('micStatus');
+  if (el) { el.textContent = msg; el.style.color = color || 'var(--text-dim)'; }
+}
+
+/* ── Timer ───────────────────────────────────────────────── */
+function toggleTimer() {
+  const btn = document.getElementById('timerBtn');
+  if (timerInterval) {
+    stopTimer();
+    btn.textContent = '▶ Resume';
+  } else {
+    if (timerSecs <= 0) timerSecs = 90;
+    timerInterval = setInterval(() => {
+      timerSecs--;
+      updateTimerDisplay();
+      if (timerSecs <= 0) {
+        stopTimer();
+        const b = document.getElementById('timerBtn');
+        if (b) { b.textContent = '↺ Restart'; }
+      }
+    }, 1000);
+    btn.textContent = '⏸ Pause';
+  }
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timerDisplay');
+  if (!el) return;
+  const m = Math.floor(timerSecs / 60);
+  const s = timerSecs % 60;
+  el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+  el.classList.toggle('urgent', timerSecs <= 15 && timerSecs > 0);
+  if (timerSecs <= 0) el.textContent = '⏱ Done!';
+}
+
+/* ── AI Feedback ─────────────────────────────────────────── */
+async function submitForFeedback() {
+  const explanation = (document.getElementById('explanationInput')?.value || '').trim();
+  if (!explanation || explanation.length < 20) {
+    alert('Please type your explanation first (at least a few sentences).');
+    return;
+  }
+  stopTimer();
+
+  const btn = document.getElementById('submitBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Evaluating…'; }
+
+  document.getElementById('feedbackPanel').innerHTML = `
+    <div class="ep-loading">
+      <div class="spinner"></div>
+      <div class="muted small">AI is reading your explanation…</div>
+    </div>`;
+
+  try {
+    const result = await api('/english/feedback', {
+      method: 'POST',
+      body: JSON.stringify({ topic: selectedTopic, explanation }),
+    });
+    renderFeedback(result, explanation);
+  } catch (e) {
+    document.getElementById('feedbackPanel').innerHTML = `<div class="card" style="color:#ef4444;">Error: ${escapeHtml(e.message)}</div>`;
+  }
+
+  if (btn) { btn.disabled = false; btn.textContent = 'Get AI Feedback →'; }
+}
+
+/* ── Render feedback ─────────────────────────────────────── */
+function scoreColor(n) {
+  if (n >= 8) return '#22c55e';
+  if (n >= 5) return '#f59e0b';
+  return '#ef4444';
+}
+
+function ringClass(n) {
+  if (n >= 8) return 'high';
+  if (n >= 5) return 'mid';
+  return 'low';
+}
+
+function readinessLabel(r) {
+  if (r === 'ready') return '✓ Google Ready';
+  if (r === 'almost') return '~ Almost Ready';
+  return '✗ Needs Work';
+}
+
+function scoreBar(label, score) {
+  const pct = score * 10;
+  const col = scoreColor(score);
+  return `<div class="score-bar-row">
+    <span style="width:90px; flex-shrink:0;">${label}</span>
+    <div class="score-bar"><div class="score-bar-fill" style="width:${pct}%; background:${col};"></div></div>
+    <span style="width:30px; text-align:right; font-weight:700; color:${col};">${score}/10</span>
+  </div>`;
+}
+
+function renderFeedback(f, originalText) {
+  const structs = [
+    { key: 'hasIntuition', label: 'Intuition' },
+    { key: 'hasAnalogy',   label: 'Analogy' },
+    { key: 'hasTechnical', label: 'Technical' },
+    { key: 'hasTradeoff',  label: 'Trade-off' },
+  ];
+
+  document.getElementById('feedbackPanel').innerHTML = `
+    <div class="feedback-card">
+      <div class="feedback-header">
+        <div class="score-ring ${ringClass(f.overallScore)}">${f.overallScore}</div>
+        <div>
+          <strong style="font-size:16px;">Overall: ${f.overallScore}/10</strong><br/>
+          <span class="readiness-badge ${f.googleReadiness}">${readinessLabel(f.googleReadiness)}</span>
+        </div>
+      </div>
+      <div class="feedback-body">
+
+        <div class="fb-section">
+          <h5>Structure check</h5>
+          <div class="structure-checks">
+            ${structs.map(s => `<span class="struct-pill ${f.structure[s.key] ? 'ok' : 'miss'}">${f.structure[s.key] ? '✓' : '✗'} ${s.label}</span>`).join('')}
+          </div>
+          <div style="margin-top:10px;">
+            ${scoreBar('Structure', f.structure.score)}
+            ${scoreBar('Clarity', f.clarity.score)}
+            ${scoreBar('Jargon', f.jargonUsage.score)}
+          </div>
+        </div>
+
+        <div class="fb-section">
+          <h5>What you did well</h5>
+          <ul>${f.strengths.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+        </div>
+
+        ${f.clarity.issues.length ? `<div class="fb-section">
+          <h5>Clarity issues</h5>
+          <ul>${f.clarity.issues.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+        </div>` : ''}
+
+        ${f.jargonUsage.unexplainedTerms.length ? `<div class="fb-section">
+          <h5>Unexplained jargon</h5>
+          <ul>${f.jargonUsage.unexplainedTerms.map(s => `<li><code>${escapeHtml(s)}</code></li>`).join('')}</ul>
+        </div>` : ''}
+
+        <div class="fb-section">
+          <h5>Improvements</h5>
+          <ul>${f.improvements.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+        </div>
+
+        <div class="rewrite-box">
+          <div style="font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--accent); margin-bottom:8px; font-weight:700;">✦ AI Rewritten Example</div>
+          ${escapeHtml(f.rewrittenExample)}
+        </div>
+
+        <div style="grid-column:1/-1; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="primary" onclick="retryTopic()">Try Again</button>
+          <button class="ghost" onclick="nextTopic()">Next Topic →</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('feedbackPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function retryTopic() {
+  stopMic();
+  renderPracticePanel(selectedTopic);
+  document.getElementById('feedbackPanel').innerHTML = '';
+}
+
+function nextTopic() {
+  const all = TOPICS.flatMap(g => g.items);
+  const idx = all.indexOf(selectedTopic);
+  const next = all[(idx + 1) % all.length];
+  selectTopic(next);
+}
+
+/* ── Init ────────────────────────────────────────────────── */
+renderTopics();
+</script>
+</body>
+</html>

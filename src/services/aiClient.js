@@ -751,6 +751,75 @@ Respond now, as the tutor's next turn in this conversation.`;
   return callAI({ system: TUTOR_SYSTEM_PROMPT, prompt: userPrompt, schema: TutorSchema, jsonSchema: TutorJsonSchema });
 }
 
+const EnglishFeedbackSchema = z.object({
+  overallScore: z.number().int().min(1).max(10),
+  structure: z.object({
+    hasIntuition: z.boolean(),
+    hasAnalogy: z.boolean(),
+    hasTechnical: z.boolean(),
+    hasTradeoff: z.boolean(),
+    score: z.number().int().min(1).max(10),
+  }),
+  clarity: z.object({
+    score: z.number().int().min(1).max(10),
+    issues: z.array(z.string()),
+  }),
+  jargonUsage: z.object({
+    score: z.number().int().min(1).max(10),
+    unexplainedTerms: z.array(z.string()),
+  }),
+  strengths: z.array(z.string()),
+  improvements: z.array(z.string()),
+  rewrittenExample: z.string(),
+  googleReadiness: z.enum(['not_ready', 'almost', 'ready']),
+});
+
+const EnglishFeedbackJsonSchema = {
+  type: 'object',
+  properties: {
+    overallScore: { type: 'integer' },
+    structure: {
+      type: 'object',
+      properties: {
+        hasIntuition: { type: 'boolean' }, hasAnalogy: { type: 'boolean' },
+        hasTechnical: { type: 'boolean' }, hasTradeoff: { type: 'boolean' },
+        score: { type: 'integer' },
+      },
+      required: ['hasIntuition', 'hasAnalogy', 'hasTechnical', 'hasTradeoff', 'score'],
+    },
+    clarity: {
+      type: 'object',
+      properties: { score: { type: 'integer' }, issues: { type: 'array', items: { type: 'string' } } },
+      required: ['score', 'issues'],
+    },
+    jargonUsage: {
+      type: 'object',
+      properties: { score: { type: 'integer' }, unexplainedTerms: { type: 'array', items: { type: 'string' } } },
+      required: ['score', 'unexplainedTerms'],
+    },
+    strengths: { type: 'array', items: { type: 'string' } },
+    improvements: { type: 'array', items: { type: 'string' } },
+    rewrittenExample: { type: 'string' },
+    googleReadiness: { type: 'string', enum: ['not_ready', 'almost', 'ready'] },
+  },
+  required: ['overallScore', 'structure', 'clarity', 'jargonUsage', 'strengths', 'improvements', 'rewrittenExample', 'googleReadiness'],
+};
+
+const ENGLISH_SYSTEM = `You are an English communication coach for ML/AI engineers preparing for Google interviews. Evaluate how clearly the candidate explains a technical ML/AI concept to a non-specialist interviewer.
+
+The ideal explanation has four parts in order:
+1. INTUITION — one plain-English sentence of what the concept does, no jargon.
+2. ANALOGY — a real-world comparison that makes it concrete.
+3. TECHNICAL — the key mechanism or formula in simple language.
+4. TRADE-OFF — when to use it, or its main limitation.
+
+The candidate may have used filler words ("uh", "um") or false starts — this is a spoken explanation transcribed by voice recognition, so ignore filler words and false starts completely when judging content. Focus only on whether the ideas are present and clear. Score strictly but fairly. The rewrittenExample should show a clean, polished version of what they were trying to say.`;
+
+async function evaluateEnglish({ topic, explanation }) {
+  const prompt = `Topic: "${topic}"\n\nCandidate's explanation:\n"""\n${explanation.trim()}\n"""\n\nEvaluate strictly. Return JSON.`;
+  return callAI({ system: ENGLISH_SYSTEM, prompt, schema: EnglishFeedbackSchema, jsonSchema: EnglishFeedbackJsonSchema });
+}
+
 module.exports = {
   evaluateAnswer,
   tutorRespond,
@@ -762,5 +831,6 @@ module.exports = {
   evaluateSystemDesign,
   improveResumeText,
   reviewResume,
+  evaluateEnglish,
   hasApiKey,
 };
